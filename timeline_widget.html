@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MAGA vs. European Digital Regulation: A Timeline</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --navy:    #1a2f4e;
+    --red:     #c0392b;
+    --teal:    #2e7d6e;
+    --gold:    #b8860b;
+    --muted:   #5a6a7a;
+    --line:    #d0d8e0;
+    --bg:      #f5f7fa;
+    --card-bg: #ffffff;
+    --badge-confirmed: #e8f5e9;
+    --badge-confirmed-text: #2e7d32;
+    --badge-reported: #fff8e1;
+    --badge-reported-text: #f57f17;
+    --font-sans: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    --font-serif: Georgia, 'Times New Roman', serif;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background: var(--bg);
+    color: #1a1a2e;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  /* ── WIDGET SHELL ── */
+  #timeline-widget {
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 0 0 40px;
+  }
+
+  /* ── HEADER ── */
+  .tl-header {
+    background: var(--navy);
+    color: #fff;
+    padding: 28px 28px 20px;
+    border-radius: 4px 4px 0 0;
+  }
+  .tl-header h1 {
+    font-family: var(--font-serif);
+    font-size: 1.35rem;
+    font-weight: 700;
+    line-height: 1.3;
+    margin-bottom: 6px;
+  }
+  .tl-header p {
+    font-size: 0.82rem;
+    opacity: 0.75;
+    letter-spacing: 0.01em;
+  }
+
+  /* ── FILTER BAR ── */
+  .tl-filters {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-top: none;
+    padding: 12px 20px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  .tl-filters label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    margin-right: 4px;
+  }
+  .filter-btn {
+    background: #f0f4f8;
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    padding: 4px 12px;
+    font-size: 0.75rem;
+    cursor: pointer;
+    transition: all 0.15s;
+    color: #333;
+    white-space: nowrap;
+  }
+  .filter-btn:hover { background: #e2e8f0; }
+  .filter-btn.active {
+    background: var(--navy);
+    color: #fff;
+    border-color: var(--navy);
+  }
+
+  /* ── COUNT BAR ── */
+  .tl-count {
+    padding: 8px 20px;
+    font-size: 0.75rem;
+    color: var(--muted);
+    background: #fff;
+    border: 1px solid var(--line);
+    border-top: none;
+  }
+
+  /* ── TIMELINE TRACK ── */
+  .tl-track {
+    position: relative;
+    padding: 24px 0 0 48px;
+  }
+  .tl-track::before {
+    content: '';
+    position: absolute;
+    left: 18px;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: linear-gradient(to bottom, var(--navy) 0%, var(--line) 100%);
+  }
+
+  /* ── YEAR MARKER ── */
+  .year-marker {
+    position: relative;
+    margin-bottom: 8px;
+  }
+  .year-marker::before {
+    content: '';
+    position: absolute;
+    left: -38px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--navy);
+    border: 3px solid #fff;
+    box-shadow: 0 0 0 2px var(--navy);
+    z-index: 1;
+  }
+  .year-label {
+    display: inline-block;
+    background: var(--navy);
+    color: #fff;
+    font-size: 0.85rem;
+    font-weight: 700;
+    padding: 3px 14px;
+    border-radius: 12px;
+    letter-spacing: 0.05em;
+    margin-bottom: 14px;
+  }
+
+  /* ── ENTRY CARD ── */
+  .tl-entry {
+    position: relative;
+    margin-bottom: 16px;
+    opacity: 1;
+    transition: opacity 0.2s;
+  }
+  .tl-entry.hidden { display: none; }
+
+  .tl-entry::before {
+    content: '';
+    position: absolute;
+    left: -38px;
+    top: 18px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #fff;
+    border: 2.5px solid var(--navy);
+    z-index: 1;
+  }
+
+  .tl-card {
+    background: var(--card-bg);
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--navy);
+    border-radius: 0 4px 4px 0;
+    padding: 14px 18px;
+    transition: border-left-color 0.15s, box-shadow 0.15s;
+  }
+  .tl-card:hover {
+    box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+    border-left-color: var(--red);
+  }
+
+  /* ── CARD META ROW ── */
+  .card-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 6px;
+  }
+  .card-date {
+    font-size: 0.73rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+  }
+  .card-id {
+    font-size: 0.68rem;
+    color: #999;
+    font-family: monospace;
+  }
+  .badge {
+    font-size: 0.65rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding: 2px 8px;
+    border-radius: 10px;
+  }
+  .badge-confirmed {
+    background: var(--badge-confirmed);
+    color: var(--badge-confirmed-text);
+  }
+  .badge-reported {
+    background: var(--badge-reported);
+    color: var(--badge-reported-text);
+  }
+
+  /* ── TOPIC TAGS ── */
+  .topic-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-bottom: 8px;
+  }
+  .topic-tag {
+    font-size: 0.65rem;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    cursor: pointer;
+    transition: opacity 0.15s;
+  }
+  .topic-tag:hover { opacity: 0.75; }
+
+  /* Topic colours */
+  .tag-congress    { background: #e3f2fd; color: #1565c0; }
+  .tag-state-dept  { background: #f3e5f5; color: #7b1fa2; }
+  .tag-musk-x      { background: #e8eaf6; color: #283593; }
+  .tag-dsa-dma     { background: #e0f2f1; color: #00695c; }
+  .tag-far-right   { background: #fce4ec; color: #880e4f; }
+  .tag-white-house { background: #fff3e0; color: #e65100; }
+  .tag-big-tech    { background: #f9fbe7; color: #558b2f; }
+  .tag-ngos        { background: #fafafa; color: #424242; border: 1px solid #ddd; }
+  .tag-default     { background: #f5f5f5; color: #555; border: 1px solid #e0e0e0; }
+
+  /* ── CARD TITLE ── */
+  .card-title {
+    font-family: var(--font-serif);
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--navy);
+    line-height: 1.35;
+    margin-bottom: 6px;
+  }
+
+  /* ── DESCRIPTION (collapsed by default) ── */
+  .card-desc {
+    font-size: 0.82rem;
+    color: #3a3a4a;
+    line-height: 1.6;
+    display: none;
+    margin-bottom: 8px;
+    border-top: 1px solid #f0f0f0;
+    padding-top: 8px;
+    margin-top: 4px;
+  }
+  .tl-card.expanded .card-desc { display: block; }
+
+  /* ── SOURCES ── */
+  .card-sources {
+    display: none;
+    font-size: 0.75rem;
+    margin-top: 6px;
+  }
+  .tl-card.expanded .card-sources { display: block; }
+  .card-sources span { color: var(--muted); margin-right: 4px; }
+  .card-sources a {
+    color: #1a6faf;
+    text-decoration: none;
+    margin-right: 10px;
+  }
+  .card-sources a:hover { text-decoration: underline; }
+
+  /* ── ACTORS ── */
+  .card-actors {
+    font-size: 0.75rem;
+    color: var(--muted);
+    margin-top: 6px;
+    display: none;
+  }
+  .tl-card.expanded .card-actors { display: block; }
+  .card-actors strong { color: #444; }
+
+  /* ── EXPAND TOGGLE ── */
+  .expand-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 0.72rem;
+    color: #1a6faf;
+    padding: 0;
+    margin-top: 4px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .expand-btn:hover { text-decoration: underline; }
+  .expand-icon { display: inline-block; transition: transform 0.2s; font-style: normal; }
+  .tl-card.expanded .expand-icon { transform: rotate(90deg); }
+
+  /* ── SCROLL HINT ── */
+  .tl-footer {
+    text-align: center;
+    padding: 20px;
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+
+  /* ── NO RESULTS ── */
+  #no-results {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--muted);
+    display: none;
+    font-size: 0.85rem;
+  }
+
+  @media (max-width: 580px) {
+    .tl-track { padding-left: 36px; }
+    .tl-track::before { left: 12px; }
+    .tl-entry::before, .year-marker::before { left: -28px; }
+    .tl-header { padding: 20px; }
+    .tl-header h1 { font-size: 1.1rem; }
+  }
+</style>
+</head>
+<body>
+<div id="timeline-widget">
+
+  <div class="tl-header">
+    <h1>MAGA vs. European Digital Regulation: A Timeline</h1>
+    <p>43 entries documenting US efforts to undermine EU digital regulation &mdash; September 2024 to February 2026</p>
+  </div>
+
+  <div class="tl-filters">
+    <label>Filter:</label>
+    <button class="filter-btn active" data-topic="all">All</button>
+    <button class="filter-btn" data-topic="Congress">Congress</button>
+    <button class="filter-btn" data-topic="State Dept">State Dept</button>
+    <button class="filter-btn" data-topic="White House">White House</button>
+    <button class="filter-btn" data-topic="Musk/X">Musk / X</button>
+    <button class="filter-btn" data-topic="DSA/DMA">DSA / DMA</button>
+    <button class="filter-btn" data-topic="Far Right">Far Right</button>
+    <button class="filter-btn" data-topic="Big Tech">Big Tech</button>
+    <button class="filter-btn" data-topic="NGOs">NGOs</button>
+  </div>
+
+  <div class="tl-count" id="entry-count">Showing all 43 entries</div>
+
+  <div class="tl-track" id="tl-track"></div>
+  <div id="no-results">No entries match this filter.</div>
+
+  <div class="tl-footer">Click any entry to expand &bull; Click a topic tag to filter</div>
+</div>
+
+<script>
+const ENTRIES = [
+  {id:"T040",date:"2024-09-01",title:"Trump uses \u201cremigration\u201d publicly for first time",desc:"Donald Trump used the term \u201cremigration\u201d in a post on X, marking the first time he deployed the term publicly. Austrian far-right activist Martin Sellner, who coined the term\u2019s modern political usage and proposed mass deportations at the 2023 Potsdam meeting, credited Trump for \u201cexploding\u201d the concept transnationally.",status:"confirmed",topics:["Far Right"],actors:"Donald Trump, Martin Sellner",sources:[{title:"HuffPost",url:"https://www.huffpost.com/entry/trump-remigration-fascist-martin-sellner-europe_n_66ed912be4b07a173e51416d"}]},
+  {id:"T031",date:"2024-12-20",title:"Musk endorses AfD on X",desc:"Elon Musk posted \u201cOnly the AfD can save Germany\u201d on X, his first explicit endorsement of the German far-right party. The post reached his 200+ million followers and set off international controversy and accusations of electoral interference from the German government. CDU leader Friedrich Merz called it unprecedented meddling in allied democracy.",status:"confirmed",topics:["Musk/X","Far Right"],actors:"Elon Musk, AfD, Naomi Seibt",sources:[{title:"CNN",url:"https://www.cnn.com/2024/12/20/media/elon-musk-afd-germany-politics-far-right/index.html"},{title:"Axios",url:"https://www.axios.com/2024/12/20/musk-germany-afd-party"},{title:"Fortune",url:"https://fortune.com/europe/2024/12/31/afd-elon-musk-far-right-sways-german-elections/"}]},
+  {id:"T032",date:"2024-12-29",title:"Musk publishes guest column in German newspaper calling AfD \u201clast spark of hope\u201d",desc:"Musk published a guest opinion column in Welt am Sonntag (Axel Springer) elaborating his AfD endorsement, calling the party \u201cthe last spark of hope\u201d for Germany. The publication prompted the newspaper\u2019s opinion editor to resign in protest.",status:"confirmed",topics:["Musk/X","Far Right"],actors:"Elon Musk, AfD",sources:[{title:"The Hill",url:"https://thehill.com/policy/international/5058480-musk-german-afd-endorsement/"},{title:"Fortune",url:"https://fortune.com/2024/12/29/elon-musk-germany-endorsement-afd-far-right-populists-alice-weidel/"}]},
+  {id:"T033",date:"2025-01-09",title:"Musk hosts AfD leader Alice Weidel on X livestream",desc:"Musk conducted an 80-minute live-streamed interview with AfD chancellor candidate Alice Weidel on X Spaces, watched by approximately 190,000+ viewers. He introduced her as \u201cthe leading candidate to run Germany,\u201d called her \u201ca very reasonable person,\u201d and repeated \u201conly the AfD can save Germany\u201d twice during the conversation. Topics ranged from immigration and nuclear power to SpaceX and dinosaurs. The European Commission monitored the broadcast for potential DSA violations.",status:"confirmed",topics:["Musk/X","Far Right","DSA/DMA"],actors:"Elon Musk, Alice Weidel, AfD",sources:[{title:"NPR",url:"https://www.npr.org/2025/01/10/nx-s1-5252473/elon-musk-germany-election-afd-candidate-alice-weidel"},{title:"Washington Post",url:"https://www.washingtonpost.com/world/2025/01/09/elon-musk-alice-weidel-afd-germany/"},{title:"CNN",url:"https://www.cnn.com/2025/01/09/world/musk-livestream-afd-weidel-germany-intl/index.html"}]},
+  {id:"T004",date:"2025-01-15",title:"Jim Jordan sends letter to EU Commissioner Virkkunen",desc:"House Judiciary Committee Chairman Jim Jordan sends a letter to EU Commissioner Henna Virkkunen, challenging the DSA\u2019s requirements for US-based technology companies and framing European content moderation as a threat to American free speech.",status:"confirmed",topics:["Congress","DSA/DMA"],actors:"Jim Jordan, House Judiciary Committee, Henna Virkkunen",sources:[{title:"House Judiciary Committee",url:"https://judiciary.house.gov/"},{title:"FTM",url:"https://www.ftm.eu/articles/trump-allies-fight-target-europe-battle-big-tech"}]},
+  {id:"T003",date:"2025-01-20",title:"Trump inauguration; DRL refocuses on Western Europe",desc:"Following Trump\u2019s inauguration, the State Department\u2019s Bureau of Democracy, Human Rights, and Labor (DRL) immediately begins refocusing attention on Western European countries, reframing \u201cfree speech\u201d concerns around European content moderation laws.",status:"confirmed",topics:["State Dept"],actors:"Trump administration, State Department, DRL",sources:[{title:"White House",url:"https://www.whitehouse.gov/briefing-room/"}]},
+  {id:"T035",date:"2025-01-25",title:"Musk appears via video at AfD campaign rally in Halle",desc:"Musk addressed over 4,000 AfD supporters via video link at a campaign rally in Halle, Germany, calling the party \u201cthe best hope for Germany\u201d and urging Germans to move beyond \u201cpast guilt\u201d \u2014 a statement drawing international condemnation as it came days before Holocaust Remembrance Day. Protesters outside numbered approximately 8,000.",status:"confirmed",topics:["Musk/X","Far Right"],actors:"Elon Musk, AfD, Alice Weidel",sources:[{title:"Washington Post",url:"https://www.washingtonpost.com/politics/2025/01/25/elon-musk-afd-germany-rally/"},{title:"CNN",url:"https://www.cnn.com/2025/01/25/world/musk-livestream-afd-weidel-germany-intl/index.html"},{title:"NPR",url:"https://www.npr.org/2025/01/27/nx-s1-5276084/elon-musk-german-far-right-afd-holocaust"}]},
+  {id:"T007",date:"2025-02-01",title:"Jordan subpoenas eight tech companies over DSA compliance",desc:"House Judiciary Committee Chairman Jim Jordan issues subpoenas to eight US technology companies, demanding information about their compliance with the EU\u2019s Digital Services Act and framing such compliance as participation in foreign censorship. The subpoenas were later expanded to ten companies.",status:"confirmed",topics:["Congress","DSA/DMA"],actors:"Jim Jordan, House Judiciary Committee",sources:[{title:"House Judiciary Committee",url:"https://judiciary.house.gov/"}]},
+  {id:"T036",date:"2025-02-14",title:"VP Vance attacks EU digital regulation at Munich Security Conference",desc:"Vice President JD Vance delivered a speech at the Munich Security Conference arguing that Europe\u2019s principal threat was \u201cerosion of democratic norms \u2014 especially censorship, suppression of dissent, and exclusion of populist voices.\u201d He specifically attacked the Digital Services Act as imposing penalties on platforms for failing to censor \u201cillegal content.\u201d",status:"confirmed",topics:["White House","DSA/DMA","State Dept"],actors:"JD Vance",sources:[{title:"Wikipedia",url:"https://en.wikipedia.org/wiki/2025_JD_Vance_speech_at_the_Munich_Security_Conference"}]},
+  {id:"T008",date:"2025-02-21",title:"Trump signs memorandum \u201cto Prevent the Unfair Exploitation of American Innovation\u201d",desc:"Trump signs a memorandum to \u201cdefend American companies and innovators from overseas extortion,\u201d singling out the European Union and United Kingdom.",status:"confirmed",topics:["White House"],actors:"Donald Trump",sources:[{title:"FTM",url:"https://www.ftm.eu/articles/trump-allies-fight-target-europe-battle-big-tech"},{title:"White House Fact Sheet",url:"https://www.whitehouse.gov/fact-sheets/2025/02/fact-sheet-president-donald-j-trump-issues-directive-to-prevent-the-unfair-exploitation-of-american-innovation/"}]},
+  {id:"T037",date:"2025-02-23",title:"AfD achieves record result in German federal election",desc:"The AfD won 20.8% of the vote and 152 seats in the Bundestag, finishing second and nearly doubling its 2021 result (10.4%). This was the highest result for a far-right party in Germany since WWII. Despite the strong showing, all major parties maintained their firewall, refusing to form a coalition with AfD. Alice Weidel\u2019s daily X audience had surged from 230,000 to 2.2 million on days Musk interacted with her posts.",status:"confirmed",topics:["Far Right"],actors:"AfD, Alice Weidel",sources:[{title:"Wikipedia",url:"https://en.wikipedia.org/wiki/2025_German_federal_election"},{title:"NPR",url:"https://www.npr.org/2025/02/23/nx-s1-5306403/center-right-germany-election-results-far-right-afd"}]},
+  {id:"T038",date:"2025-03-11",title:"Heritage Foundation hosts closed-door workshop on dismantling the EU",desc:"The Heritage Foundation convened representatives from MCC (Hungary\u2019s Mathias Corvinus Collegium), Ordo Iuris (Poland), and ADF International in Washington to debate a paper proposing the dismantlement of the European Commission, abolition of the European Court of Justice, and renaming the EU the \u201cEuropean Community of Nations\u201d to restore \u201cmember state sovereignty.\u201d",status:"confirmed",topics:["Far Right","DSA/DMA","Congress"],actors:"Heritage Foundation, MCC, Ordo Iuris, ADF International",sources:[{title:"DeSmog",url:"https://www.desmog.com/2025/03/14/heritage-foundation-project-2025-allies-mcc-ordo-iuris-discuss-dismantling-the-eu-european-union/"},{title:"VSquare",url:"https://vsquare.org/heritage-foundation-mcc-ordo-iuris-russia-european-union-european-court-of-justice/"}]},
+  {id:"T039",date:"2025-04-28",title:"French magistrate raises foreign interference alarm about MAGA-aligned groups",desc:"French magistrate Magali Lafourcade raised concerns with the Foreign Ministry about MAGA-aligned organizations operating in France, including groups like Western Arc. Nicolas Conquer, founder of Western Arc and spokesperson for Republicans Overseas France, called the allegations \u201cslander.\u201d",status:"confirmed",topics:["Far Right"],actors:"Western Arc, Nicolas Conquer, Magali Lafourcade",sources:[{title:"Tempo.co",url:"https://en.tempo.co/read/2089449/france-pushes-back-against-maga-political-meddling"}]},
+  {id:"T009",date:"2025-05-01",title:"Rubio issues visa restriction policy",desc:"Secretary of State Marco Rubio issues a new visa restriction policy that would later be used to ban European civil society figures and former officials involved in content moderation and disinformation research.",status:"confirmed",topics:["State Dept","NGOs"],actors:"Marco Rubio, State Department",sources:[{title:"State Department",url:"https://www.state.gov/"}]},
+  {id:"T014",date:"2025-06-01",title:"Three European NGOs receive letters from Jim Jordan",desc:"In the second half of 2025, three European NGOs operating in both the EU and the US receive letters from Jordan demanding their cooperation with his investigation.",status:"confirmed",topics:["Congress","NGOs"],actors:"Jim Jordan",sources:[{title:"FTM",url:"https://www.ftm.eu/articles/trump-allies-fight-target-europe-battle-big-tech"}]},
+  {id:"T010",date:"2025-07-01",title:"House Judiciary releases first \u201cForeign Censorship Threat\u201d report",desc:"The House Judiciary Committee publishes its first \u201cForeign Censorship Threat\u201d report, arguing that the EU\u2019s Digital Services Act compels American technology companies to suppress speech that would be protected under the First Amendment.",status:"confirmed",topics:["Congress","DSA/DMA"],actors:"Jim Jordan, House Judiciary Committee",sources:[{title:"House Judiciary Committee",url:"https://judiciary.house.gov/media/press-releases/foreign-censorship-threat-how-european-unions-digital-services-act-compels"}]},
+  {id:"T011",date:"2025-07-01",title:"Jim Jordan travels to Europe to pressure regulators",desc:"House Judiciary Committee Chairman Jim Jordan travels to Europe to directly pressure European regulators over the Digital Services Act, escalating Congressional interference in EU regulatory processes.",status:"reported",topics:["Congress","DSA/DMA"],actors:"Jim Jordan",sources:[{title:"FTM",url:"https://www.ftm.eu/articles/trump-allies-fight-target-europe-battle-big-tech"}]},
+  {id:"T013",date:"2025-07-01",title:"UK Online Safety Act enters into force",desc:"The UK\u2019s Online Safety Act enters into force, establishing content moderation requirements for platforms operating in the United Kingdom. Sarah Rogers would later describe it as \u201ctyrannical and absurd.\u201d",status:"confirmed",topics:["DSA/DMA"],actors:"UK government, Ofcom",sources:[{title:"UK Legislation",url:"https://www.legislation.gov.uk/ukpga/2023/50/contents"},{title:"Ofcom",url:"https://www.ofcom.org.uk/online-safety/"}]},
+  {id:"T012",date:"2025-07-15",title:"Rubio cable instructs diplomats to lobby against DSA",desc:"Secretary of State Marco Rubio issues a diplomatic cable instructing US diplomats in Europe to lobby host governments against the Digital Services Act, formalizing State Department opposition to European content moderation law.",status:"reported",topics:["State Dept","DSA/DMA"],actors:"Marco Rubio, State Department, US diplomats",sources:[{title:"FTM",url:"https://www.ftm.eu/articles/trump-allies-fight-target-europe-battle-big-tech"}]},
+  {id:"T042",date:"2025-08-21",title:"FTC Chairman Ferguson sends letters to 14 major tech companies warning against DSA/OSA compliance",desc:"FTC Chairman Andrew Ferguson sent letters to 14 major tech companies warning that complying with the EU\u2019s Digital Services Act or UK\u2019s Online Safety Act by censoring Americans or weakening encryption may violate Section 5 of the FTC Act. Companies were given until August 28 to respond.",status:"confirmed",topics:["Big Tech","DSA/DMA"],actors:"FTC, Andrew Ferguson, Big Tech platforms",sources:[{title:"FTC Press Release",url:"https://www.ftc.gov/news-events/news/press-releases/2025/08/ftc-chairman-ferguson-warns-companies-against-censoring-or-weakening-data-security-americans-behest"},{title:"FTC Model Letter",url:"https://www.ftc.gov/legal-library/browse/cases-proceedings/staff-letters/model-letter-sent-tech-companies-chairman-andrew-n-ferguson"}]},
+  {id:"T015",date:"2025-08-25",title:"Trump announces additional tariffs on countries with \u201cdigital taxes, legislation, rules, or regulations\u201d",desc:"Days after announcing a trade agreement with the EU, Trump posts to Truth Social that he will impose tariffs on any country which applies digital regulation or taxes to US companies.",status:"confirmed",topics:["White House"],actors:"Donald Trump",sources:[{title:"Truth Social",url:"https://truthsocial.com/@realDonaldTrump/posts/115092243259973570"},{title:"Tech Policy Press",url:"https://www.techpolicy.press/europe-cannot-wait-to-fight-trumps-assault-on-democracy/"}]},
+  {id:"T041",date:"2025-09-03",title:"House Judiciary hearing \u201cEurope\u2019s Threat to American Speech and Innovation\u201d with Farage",desc:"The House Judiciary Committee held a hearing titled \u201cEurope\u2019s Threat to American Speech and Innovation\u201d with four witnesses: Nigel Farage (Reform UK leader), Lorcan Price (ADF International), Morgan Reed (App Association), and David Kaye (UC Irvine, former UN Special Rapporteur).",status:"confirmed",topics:["Congress","Far Right","DSA/DMA"],actors:"Jim Jordan, Nigel Farage, Lorcan Price, David Kaye, Jamie Raskin",sources:[{title:"Tech Policy Press",url:"https://www.techpolicy.press/transcript-us-house-judiciary-hearing-on-europes-threat-to-american-speech-and-innovation/"},{title:"The Hill",url:"https://thehill.com/homenews/house/5473530-jim-jordan-invites-nigel-farage-to-capitol-hill-for-hearing-on-free-speech/"},{title:"Daily Signal",url:"https://www.dailysignal.com/2025/09/03/just-drive-by-hit-fireworks-judiciary-committee-hearing/"}]},
+  {id:"T044",date:"2025-10-01",title:"James Orr appointed senior adviser to Nigel Farage",desc:"James Orr, a Cambridge theologian and philosopher described by JD Vance as his \u201cBritish sherpa,\u201d was appointed senior adviser to Reform UK leader Nigel Farage. The appointment institutionalized the Vance-Farage ideological connection within British party politics. Orr chairs the Centre for a Better Britain (formerly Resolute 1850), which is attempting to raise 25 million pounds and explicitly models itself on the Heritage Foundation as a \u201cBritish Project 2025.\u201d",status:"confirmed",topics:["Far Right"],actors:"James Orr, Nigel Farage, Reform UK, JD Vance",sources:[{title:"Premier Christian News",url:"https://premierchristian.news/en/news/article/christian-cambridge-academic-james-orr-appointed-reform-uk-head-of-policy"}]},
+  {id:"T045",date:"2025-10-01",title:"German Digital Minister Wildberger meets US diplomat from Berlin embassy",desc:"German Digital Minister Karsten Wildberger met with a US diplomat from Berlin\u2019s embassy. Days later, Wildberger told Politico that \u201cthe pendulum has swung way too far\u201d on European digital regulation.",status:"confirmed",topics:["State Dept","DSA/DMA"],actors:"Karsten Wildberger, US embassy Berlin",sources:[{title:"FTM",url:"https://www.ftm.eu/articles/trump-allies-fight-target-europe-battle-big-tech"}]},
+  {id:"T043",date:"2025-10-10",title:"Sarah Rogers confirmed as Under Secretary of State for Public Diplomacy",desc:"Sarah B. Rogers, a litigation attorney who represented the NRA, Charlie Kirk/Turning Point USA, and major tobacco manufacturers, was confirmed as Under Secretary of State for Public Diplomacy and Public Affairs.",status:"confirmed",topics:["State Dept"],actors:"Sarah Rogers",sources:[{title:"Wikipedia",url:"https://en.wikipedia.org/wiki/Sarah_B._Rogers"},{title:"State Department",url:"https://www.state.gov/biographies/sarah-b-rogers"}]},
+  {id:"T046",date:"2025-11-01",title:"Rogers meets with Miklos Szantho, Director General of Hungary\u2019s Center for Fundamental Rights",desc:"Under Secretary Rogers met with Miklos Szantho, Director General of Hungary\u2019s Center for Fundamental Rights (an Orban-linked think tank that organizes CPAC Hungary and co-organized the NYYRC gala). Szantho posted about the meeting praising Rogers as \u201ca true freedom fighter\u201d and stating they \u201csupport her mission.\u201d",status:"reported",topics:["State Dept","Far Right"],actors:"Sarah Rogers, Miklos Szantho, Center for Fundamental Rights",sources:[{title:"Global Extremism",url:"https://globalextremism.org/post/sarah-rogers/"},{title:"Hungarian Conservative",url:"https://www.hungarianconservative.com/articles/current/budapest-global-dialogue-hiia-sarah-b-rogers-balazs-orban-censorship-transatlantic-alliance-values/"}]},
+  {id:"T047",date:"2025-11-18",title:"US embassy \u201cseeks explanations\u201d from organizers of European Summit for Digital Sovereignty in Berlin",desc:"The US embassy in Berlin \u201csought explanations\u201d from organizers of the Franco-German \u201cEuropean Summit for Digital Sovereignty\u201d in Berlin, indicating active US government pushback against European digital sovereignty initiatives.",status:"confirmed",topics:["State Dept","DSA/DMA"],actors:"US embassy Berlin, Franco-German summit organizers",sources:[{title:"Digitale Rechte",url:"https://en.digitalrechte.de/news/us-botschaft-interveniert-vor-digitalgipfel-zu-digitale-souveraenitaet"}]},
+  {id:"T049",date:"2025-11-24",title:"Commerce Secretary Lutnick conditions steel/aluminium tariff relief on EU weakening DMA and DSA enforcement",desc:"US Commerce Secretary Howard Lutnick explicitly conditioned any reduction of the 50% tariffs on European aluminium and steel on the EU weakening its DMA and DSA enforcement. EU Vice President Teresa Ribera characterized this as \u201cblackmail.\u201d",status:"confirmed",topics:["DSA/DMA","Big Tech"],actors:"Howard Lutnick, Teresa Ribera",sources:[{title:"Euronews",url:"https://www.euronews.com/business/2025/11/24/us-to-cut-steel-tariffs-only-if-eu-agrees-to-soften-digital-rules-enforcement-in-return"},{title:"Bloomberg",url:"https://www.bloomberg.com/news/newsletters/2025-11-24/lutnick-says-deal-on-eu-metal-tariffs-depends-on-changes-to-digital-rules"}]},
+  {id:"T050",date:"2025-12-02",title:"Rogers begins \u201cfreedom of speech\u201d European tour (London, Paris, Rome, Milan)",desc:"Under Secretary Rogers traveled to London, Paris, Rome, and Milan (Dec 2\u20138), meeting Reform UK officials including head of policy Zia Yusuf, European right-wing think tanks, and government counterparts. She shared a panel with Yusuf at a \u201cBritish free speech event\u201d and discussed \u201cdeploying grants to spread \u2018American values\u2019\u201d with Reform UK figures. The Financial Times reported that Rogers discussed establishing a State Dept fund for MAGA-aligned European organizations tied to America250 celebrations.",status:"confirmed",topics:["State Dept","Far Right","DSA/DMA"],actors:"Sarah Rogers, Reform UK, Zia Yusuf, Free Speech Union",sources:[{title:"State Department",url:"https://www.state.gov/releases/office-of-the-spokesperson/2025/12/under-secretary-rogerss-travel-to-the-united-kingdom-france-and-italy"},{title:"DeSmog",url:"https://www.desmog.com/2026/02/10/donald-trump-uk-eu-maga-slush-fund-financial-times/"}]},
+  {id:"T017",date:"2025-12-05",title:"European Commission fines X \u20ac120M under DSA",desc:"The European Commission issues a \u20ac120M fine against X (formerly Twitter) for violations of the Digital Services Act, marking the first major DSA enforcement action. Elon Musk responds by calling for the abolition of the EU.",status:"confirmed",topics:["Musk/X","DSA/DMA"],actors:"European Commission, Elon Musk, X",sources:[{title:"European Commission",url:"https://ec.europa.eu/commission/presscorner/detail/en/ip_25_3409"},{title:"Reuters",url:"https://www.reuters.com/technology/eu-fines-x-120-million-euros-over-dsa-violations-2025-12-05/"}]},
+  {id:"T051",date:"2025-12-13",title:"Hungary\u2019s Center for Fundamental Rights co-organizes NYYRC gala; AfD\u2019s Frohnmaier receives Allen Dulles Award",desc:"Hungary\u2019s Center for Fundamental Rights co-organized the New York Young Republican Club\u2019s 113th Annual Gala. AfD foreign policy spokesman Markus Frohnmaier received the Allen W. Dulles Award for AfD\u2019s \u201ccourageous work\u201d in a \u201chostile political environment.\u201d Over 20 elected European lawmakers from Germany and Italy attended.",status:"confirmed",topics:["Far Right","State Dept"],actors:"Center for Fundamental Rights, Markus Frohnmaier, NYYRC, AfD",sources:[{title:"DeSmog",url:"https://www.desmog.com/2025/12/18/group-linked-to-hungarys-orban-co-organises-young-republican-gala/"},{title:"Haaretz",url:"https://www.haaretz.com/us-news/2025-12-17/ty-article-magazine/white-nationalists-antisemitic-conspiracy-theorists-inside-ny-young-republicans-gala/0000019b-2b06-d5c5-a3df-bfe6b1470000"}]},
+  {id:"T019",date:"2025-12-15",title:"National Security Strategy released",desc:"The Trump administration releases its National Security Strategy, which includes language relevant to technology regulation and US-EU digital governance disputes.",status:"confirmed",topics:["State Dept"],actors:"Trump administration",sources:[{title:"White House",url:"https://www.whitehouse.gov/nss/"},{title:"Al Jazeera",url:"https://www.aljazeera.com/news/2025/12/national-security-strategy"}]},
+  {id:"T021",date:"2025-12-15",title:"USTR threatens economic retaliation over EU tech regulation",desc:"The US Trade Representative threatens economic retaliation against EU technology regulation, specifically naming European companies Spotify, DHL, Siemens, and Accenture as potential targets, escalating the confrontation from diplomatic pressure to trade threats.",status:"confirmed",topics:["State Dept","DSA/DMA"],actors:"USTR",sources:[{title:"Euronews",url:"https://www.euronews.com/business/2025/11/24/us-to-cut-steel-tariffs-only-if-eu-agrees-to-soften-digital-rules-enforcement-in-return"},{title:"USTR",url:"https://ustr.gov/"}]},
+  {id:"T052",date:"2025-12-16",title:"AfD\u2019s Frohnmaier meets Under Secretary Rogers in Washington",desc:"AfD foreign policy spokesman Markus Frohnmaier, leading a 20-person AfD delegation to Washington, met with Under Secretary of State Sarah Rogers. Rogers subsequently tweeted praising AfD\u2019s \u201canti-censorship stance.\u201d This was particularly controversial because Frohnmaier was identified in a 2019 leaked Russian strategy document as someone the Kremlin would have as \u201cour own absolutely controlled MP.\u201d",status:"confirmed",topics:["State Dept","Far Right"],actors:"Markus Frohnmaier, Sarah Rogers, AfD",sources:[{title:"Jewish Insider",url:"https://jewishinsider.com/2025/12/state-dept-gop-lawmakers-meet-with-members-of-germanys-far-right-afd-party/"},{title:"Rogers on X",url:"https://x.com/UnderSecPD/status/2000254609106026582"},{title:"Frohnmaier on X",url:"https://x.com/Frohnmaier_AfD/status/1999772323960746107"}]},
+  {id:"T053",date:"2025-12-23",title:"US imposes visa bans on five Europeans over \u201ccensorship\u201d; attempts to deport Imran Ahmed",desc:"The State Department imposed visa bans on five Europeans: former EU Commissioner Thierry Breton (DSA architect), HateAid co-founders Anna-Lena von Hodenberg and Josephine Ballon, GDI CEO Clare Melford, and CCDH CEO Imran Ahmed. Ahmed, physically in the US as a permanent resident, faced arrest and deportation. A federal judge issued an emergency restraining order blocking his detention. The European Commission \u201cstrongly condemned\u201d the bans.",status:"confirmed",topics:["State Dept","DSA/DMA","NGOs"],actors:"Marco Rubio, Sarah Rogers, Thierry Breton, Imran Ahmed, Anna-Lena von Hodenberg, Josephine Ballon, Clare Melford",sources:[{title:"Euronews",url:"https://www.euronews.com/my-europe/2025/12/24/us-visa-ban-targets-former-eu-commissioner-breton-over-alleged-social-media-censorship"},{title:"CCDH",url:"https://counterhate.com/blog/statement-on-the-unconstitutional-attempt-to-arrest-and-expel-imran-ahmed-from-the-united-states/"},{title:"PBS NewsHour",url:"https://www.pbs.gov/newshour/politics/u-s-bars-five-europeans-it-says-pressured-tech-firms-to-censor-american-viewpoints-online"}]},
+  {id:"T054",date:"2026-01-01",title:"German digital rights NGO Digitale Gesellschaft declines State Department invitation",desc:"Digitale Gesellschaft (a German digital rights NGO) declined a January 2026 State Department invitation to meet at Berlin\u2019s US embassy, asserting such meetings could be used to weaponize their statements.",status:"confirmed",topics:["NGOs","State Dept"],actors:"Digitale Gesellschaft, US embassy Berlin",sources:[{title:"Follow the Money",url:"https://www.ftm.eu/articles/trump-allies-fight-target-europe-battle-big-tech"}]},
+  {id:"T055",date:"2026-02-03",title:"House Judiciary releases \u201cForeign Censorship Threat Part II\u201d (160pp) and holds follow-up hearing",desc:"The House Judiciary Committee released a 160-page report \u201cThe Foreign Censorship Threat Part II,\u201d accompanied by thousands of pages of annexed Big Tech internal documents obtained under subpoena. Civil society staff names were left unredacted in the annexes while platform employees\u2019 names were redacted.",status:"confirmed",topics:["Congress","DSA/DMA","NGOs"],actors:"Jim Jordan, House Judiciary Committee, European Commission",sources:[{title:"House Judiciary Committee",url:"https://judiciary.house.gov/media/press-releases/new-report-exposes-european-commission-decade-long-campaign-censor-american"},{title:"EUobserver",url:"https://euobserver.com/202908/anger-as-us-report-on-eu-censorship-leaves-commission-ngos-names-unredacted"}]},
+  {id:"T056",date:"2026-02-04",title:"PNfV VII Transatlantic Summit held inside European Parliament",desc:"The Political Network for Values held its seventh Transatlantic Summit in the European Parliament, co-organized by Patriots for Europe and ECR, themed \u201cFree Speech vs. Regulated Speech: Strengthening the Pillars of Democracy.\u201d Speakers from the Heritage Foundation, ADF International, and Family Watch International attacked the EU\u2019s Digital Services Act. Delegates from 35+ countries attended.",status:"confirmed",topics:["Far Right","DSA/DMA","Congress"],actors:"PNfV, Heritage Foundation, ADF International, Patriots for Europe, ECR",sources:[{title:"DeSmog",url:"https://www.desmog.com/2026/02/06/maga-gathers-in-european-parliament-to-attack-eu-laws/"},{title:"PNfV",url:"https://politicalnetworkforvalues.org/en/what-we-do/transatlantic-summit/brussels-2026/"}]},
+  {id:"T057",date:"2026-02-05",title:"Rogers begins second European tour (Dublin, Budapest, Warsaw, Munich)",desc:"Under Secretary Rogers traveled February 5\u201315, 2026 to Dublin, Budapest, Warsaw, and Munich. In Budapest, Rogers participated in the Budapest Global Dialogue, sharing a panel with Balazs Orban (Political Director to PM Orban), Sohrab Ahmari, and Paul Coleman (ADF International). Rogers stated: \u201cI want to promote free speech in Western allied democracies, and \u2026 that\u2019s what my grant making is going to be doing.\u201d",status:"confirmed",topics:["State Dept","Far Right"],actors:"Sarah Rogers, Balazs Orban, Sohrab Ahmari, Paul Coleman, Gladden Pappin",sources:[{title:"State Department",url:"https://www.state.gov/releases/office-of-the-spokesperson/2026/02/under-secretary-rogerss-travel-to-ireland-hungary-poland-and-germany"},{title:"Hungarian Conservative",url:"https://www.hungarianconservative.com/articles/current/budapest-global-dialogue-hiia-sarah-b-rogers-balazs-orban-censorship-transatlantic-alliance-values/"}]},
+  {id:"T058",date:"2026-02-10",title:"Financial Times reports on State Dept fund for MAGA-aligned European organizations",desc:"The Financial Times reported that the Trump administration, via Under Secretary Rogers, was planning to establish a fund to promote American values through European right-wing organizations, tied to America250 celebrations. Heritage Foundation had identified Western Arc (France) and other groups as potential recipients.",status:"confirmed",topics:["State Dept","Far Right"],actors:"Sarah Rogers, State Dept, Heritage Foundation, Western Arc",sources:[{title:"DeSmog",url:"https://www.desmog.com/2026/02/10/donald-trump-uk-eu-maga-slush-fund-financial-times/"},{title:"Harici",url:"https://harici.com.tr/en/us-state-department-to-fund-maga-aligned-organizations-across-europe/"}]},
+  {id:"T028",date:"2026-02-18",title:"Reuters reports US planning portal to bypass European content bans",desc:"Reuters reports that the US government is planning a portal that would allow users to bypass European content moderation restrictions, representing a direct technological intervention against EU regulatory enforcement.",status:"reported",topics:["State Dept","DSA/DMA"],actors:"US government",sources:[{title:"Reuters",url:"https://www.reuters.com/technology/us-planning-portal-bypass-european-content-bans-2026-02-18/"}]},
+  {id:"T059",date:"2026-02-18",title:"James Orr named Reform UK head of policy",desc:"When Nigel Farage unveiled Reform UK\u2019s shadow cabinet, James Orr was named head of policy, succeeding Zia Yusuf. Orr is described by JD Vance as his \u201cBritish sherpa\u201d and intellectual mentor. The Centre for a Better Britain, which Orr chairs, explicitly models itself on the Heritage Foundation.",status:"confirmed",topics:["Far Right"],actors:"James Orr, Nigel Farage, Centre for a Better Britain, JD Vance",sources:[{title:"Wikipedia",url:"https://en.wikipedia.org/wiki/James_Orr_(philosopher)"},{title:"NPR",url:"https://www.npr.org/2024/10/27/nx-s1-5153343/meet-jd-vances-british-sherpa-mentor"}]},
+  {id:"T060",date:"2026-02-25",title:"EU Parliament IMCO Committee holds hearing \u201cWhen US Sanctions Target EU Citizens\u201d",desc:"The Internal Market and Consumer Protection Committee held a hearing with Thierry Breton, Anna-Lena von Hodenberg, Josephine Ballon, and Clare Melford. Breton called US posture a \u201cdeliberate political choice.\u201d Von Hodenberg warned banned Europeans are \u201cjust a pawn in a wider transatlantic struggle.\u201d MEPs across political groups demanded stronger Commission defense of the DSA.",status:"confirmed",topics:["DSA/DMA","NGOs"],actors:"Thierry Breton, Anna-Lena von Hodenberg, Josephine Ballon, Clare Melford, EU Parliament IMCO",sources:[{title:"Tech Policy Press",url:"https://www.techpolicy.press/eu-parliament-committee-confronts-us-visa-bans-over-dsa-urges-commission-action/"},{title:"EUNews",url:"https://www.eunews.it/en/2026/02/23/travel-ban-to-the-us-for-breton-and-other-european-politicians-the-european-parliament-opens-the-debate/"}]},
+];
+
+const TOPIC_CLASS = {
+  "Congress":    "tag-congress",
+  "State Dept":  "tag-state-dept",
+  "Musk/X":      "tag-musk-x",
+  "DSA/DMA":     "tag-dsa-dma",
+  "Far Right":   "tag-far-right",
+  "White House": "tag-white-house",
+  "Big Tech":    "tag-big-tech",
+  "NGOs":        "tag-ngos",
+};
+
+function tagClass(t) { return TOPIC_CLASS[t] || "tag-default"; }
+
+function formatDate(d) {
+  const [y, m, day] = d.split('-');
+  const months = ["","Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  return `${months[+m]} ${+day}, ${y}`;
+}
+
+function buildEntry(e) {
+  const tags = e.topics.map(t =>
+    `<span class="topic-tag ${tagClass(t)}" data-topic="${t}">${t}</span>`
+  ).join('');
+
+  const srcs = e.sources.filter(s => s.url).map(s =>
+    `<a href="${s.url}" target="_blank" rel="noopener">${s.title}</a>`
+  ).join(' ');
+
+  return `
+<div class="tl-entry" data-id="${e.id}" data-topics="${e.topics.join(',')}">
+  <div class="tl-card" onclick="toggleCard(this)">
+    <div class="card-meta">
+      <span class="card-date">${formatDate(e.date)}</span>
+      <span class="card-id">${e.id}</span>
+      <span class="badge badge-${e.status}">${e.status}</span>
+    </div>
+    <div class="topic-tags">${tags}</div>
+    <div class="card-title">${e.title}</div>
+    <button class="expand-btn" tabindex="-1">
+      <i class="expand-icon">&#9658;</i> Read more
+    </button>
+    <div class="card-desc">${e.desc}</div>
+    <div class="card-actors"><strong>Key figures:</strong> ${e.actors}</div>
+    <div class="card-sources"><span>Sources:</span> ${srcs}</div>
+  </div>
+</div>`;
+}
+
+function toggleCard(card) {
+  card.classList.toggle('expanded');
+  const btn = card.querySelector('.expand-btn');
+  btn.innerHTML = card.classList.contains('expanded')
+    ? '<i class="expand-icon" style="transform:rotate(90deg)">&#9658;</i> Collapse'
+    : '<i class="expand-icon">&#9658;</i> Read more';
+}
+
+function buildTimeline(filter) {
+  const track = document.getElementById('tl-track');
+  const noRes = document.getElementById('no-results');
+  const countEl = document.getElementById('entry-count');
+
+  const filtered = filter === 'all'
+    ? ENTRIES
+    : ENTRIES.filter(e => e.topics.some(t => t === filter));
+
+  if (!filtered.length) {
+    track.innerHTML = '';
+    noRes.style.display = 'block';
+    countEl.textContent = 'No entries match this filter.';
+    return;
+  }
+  noRes.style.display = 'none';
+  countEl.textContent = filter === 'all'
+    ? `Showing all ${filtered.length} entries`
+    : `Showing ${filtered.length} of ${ENTRIES.length} entries \u2014 topic: ${filter}`;
+
+  // Group by year
+  const years = {};
+  filtered.forEach(e => {
+    const y = e.date.slice(0, 4);
+    if (!years[y]) years[y] = [];
+    years[y].push(e);
+  });
+
+  let html = '';
+  Object.keys(years).sort().forEach(y => {
+    html += `<div class="year-marker"><span class="year-label">${y}</span></div>`;
+    years[y].forEach(e => { html += buildEntry(e); });
+  });
+  track.innerHTML = html;
+
+  // Delegate topic tag clicks
+  track.querySelectorAll('.topic-tag').forEach(tag => {
+    tag.addEventListener('click', ev => {
+      ev.stopPropagation();
+      const t = tag.dataset.topic;
+      setFilter(t);
+    });
+  });
+}
+
+function setFilter(topic) {
+  document.querySelectorAll('.filter-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.topic === topic);
+  });
+  buildTimeline(topic);
+}
+
+document.querySelectorAll('.filter-btn').forEach(btn => {
+  btn.addEventListener('click', () => setFilter(btn.dataset.topic));
+});
+
+buildTimeline('all');
+</script>
+</body>
+</html>
